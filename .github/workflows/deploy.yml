@@ -31,7 +31,7 @@ jobs:
   deploy:
     permissions:
       contents: read
-    uses: davcs86/homelab-node-edge/.github/workflows/edge-deploy.yml@610417dbbdb1bba0413acf92c738bd56dfcc9df76e50aa6cd7fdba6d4bfa9323  # v0.1.1
+    uses: davcs86/homelab-node-edge/.github/workflows/edge-deploy.yml@812b1dfd95bf6b7a756c62260a99213d0f1d107a897129e32e5bb8d6627ed15b  # v0.1.3
     with:
       environment: production
       state_token_required: true
