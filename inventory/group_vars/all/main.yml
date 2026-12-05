@@ -1,0 +1,103 @@
+---
+# The example instance: invented names on example.com and documentation address ranges; see ../../../README.md.
+# ---------- Naming ----------
+domain: example.com
+headscale_hostname: "hs.{{ domain }}"
+magicdns_base_domain: "ts.{{ domain }}"
+acme_zone: "acme.{{ domain }}"
+public_zone: "public.{{ domain }}"
+private_zone: "private.{{ domain }}"
+public_app_hostname: "app.{{ public_zone }}"
+acme_email: ops@example.com
+status_private_hostname: "status.{{ private_zone }}"
+ntfy_private_hostname: "ntfy.{{ private_zone }}"
+
+# ---------- DigitalOcean ----------
+do_region: ams3
+do_size: s-1vcpu-1gb
+do_droplet_name: edge-01
+do_tag: example-edge
+do_firewall_name: example-edge
+do_monitoring: true
+do_backups: false
+do_ipv6: true
+
+# ---------- Host access ----------
+admin_user: ops_admin
+deploy_user: deploy
+admin_ssh_public_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKTye1S3KFWRrc/+ZVbRqZKB7dr/dMe4tLzlV+ncXjxj ops_admin@workstation"
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7dW51gZvXk3efvAiUXztDbguPfsVpDKmHL6eWrJ2D1 ops_admin@laptop"
+deploy_ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEVYWez8yt0YNoUf5yR08Gc1BXxTcvSW/yLLjsNKbSqO deploy@ci"
+ssh_public_allow_cidrs: []
+
+# ---------- Tailnet ----------
+headscale_users: [member, ops_admin]
+edge_tailnet_hostname: edge
+tailnet_v4_prefix: 100.64.0.0/10
+tailnet_v6_prefix: fd7a:115c:a1e0::/48
+ephemeral_inactivity_timeout: 5m
+staging_vm_ips: []
+
+# ---------- App upstreams ----------
+app_ui_port: 3000
+app_agent_port: 9000
+
+# ---------- Rate limits (per client IP) ----------
+ratelimit:
+  login: {events: 5, window: 1m}
+  login_hourly: {events: 30, window: 1h}
+  register: {events: 10, window: 1h}
+  oauth: {events: 30, window: 1m}
+  mcp: {events: 120, window: 1m}
+  general: {events: 3000, window: 1m}
+  authelia_login: {events: 10, window: 1m}
+  authelia_backchannel: {events: 600, window: 1m}
+body_limits:
+  mcp: 1MB
+  login: 8KB
+  register: 16KB
+  default: 64KB
+
+# ---------- Monitoring ----------
+ntfy_alert_topic: example-alerts
+ntfy_admin_user: admin
+gatus_port: 8081
+
+edge_sites: []
+edge_monitors: []
+heartbeat_backup_interval: 14h
+heartbeat_pgbackrest_interval: 26h
+
+# ---------- SSO ----------
+lldap_ui_private_hostname: "lldap.{{ private_zone }}"
+lldap_ui_port: 17170
+authelia_public_hostname: "auth.{{ public_zone }}"
+authelia_port: 9091
+lldap_base_dn: "dc=example,dc=com"
+authelia_ldap_bind_user: authelia
+authelia_ldap_bind_email: authelia@ldap.invalid
+sso_smtp:
+  address: 172.16.201.58
+  port: 9203
+  username: authelia
+  password: "{{ edge_secrets.ok_files_app_key_a }}"
+  sender: "{{ edge_secrets.ok_files_senders.a.default_sender }}"
+  tls_server_name: smtp.ok-files.invalid
+  ca_crt: "{{ edge_secrets.ok_files_smtp_tls_ca_crt }}"
+sso_groups: [sso_people]
+authelia_oidc_clients: []
+
+# ---------- Backups ----------
+backup_schedule: "*-*-* 00,12:00:00 UTC"
+reboot_schedule: "*-*-* 02:00:00 UTC"
+backup_local_retention_days: 7
+backup_remote_enabled: false   # push the archive to the backup host; false keeps the local copy and drill only
+backup_age_recipients:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDr33Ez55V5NCcvbhVT7AxWn1qWA/djZs4HugmfaNXZg backup@offline"
+
+# ---------- pgBackRest offsite repo ----------
+pgbackrest_repo_enabled: false   # the edge's pgBackRest repository for the database host
+
+# ---------- Paths ----------
+edge_root: /opt/edge

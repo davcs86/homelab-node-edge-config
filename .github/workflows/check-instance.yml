@@ -1,0 +1,15 @@
+---
+name: check-instance
+
+# The instance validated on every pull request and push, and by hand; it reads no secret.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check-instance:
+    permissions:
+      contents: read
+    uses: davcs86/homelab-node-edge/.github/workflows/edge-check-instance.yml@ed64b34319fad4a5311a1a953024c8c64ffda6d7cab0a28622d58c585fdc4a6e  # v0.1.0
