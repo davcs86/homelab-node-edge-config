@@ -12,4 +12,7 @@ jobs:
   check-instance:
     permissions:
       contents: read
-    uses: davcs86/homelab-node-edge/.github/workflows/edge-check-instance.yml@ed64b34319fad4a5311a1a953024c8c64ffda6d7cab0a28622d58c585fdc4a6e  # v0.1.0
+    uses: davcs86/homelab-node-edge/.github/workflows/edge-check-instance.yml@610417dbbdb1bba0413acf92c738bd56dfcc9df76e50aa6cd7fdba6d4bfa9323  # v0.1.1
+    with:
+      start_images: false
+      require_rules: false
