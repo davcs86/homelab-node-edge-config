@@ -1,0 +1,34 @@
+---
+name: refresh
+
+# Weekly: copies the platform's newest release of the example instance over this template (all but .github and the README).
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: Copy the example instance of the newest platform release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh api repos/davcs86/homelab-node-edge/releases/latest --jq .tag_name)"
+          mkdir "$RUNNER_TEMP/platform"
+          gh api "repos/davcs86/homelab-node-edge/tarball/$tag" > "$RUNNER_TEMP/platform.tgz"
+          tar -xzf "$RUNNER_TEMP/platform.tgz" -C "$RUNNER_TEMP/platform" --strip-components=1
+          tar -C "$RUNNER_TEMP/platform/examples/instance" --exclude=./README.md -cf - . | tar -xf -
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Commit what changed
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore: refresh the example instance from platform $TAG"
+          git push

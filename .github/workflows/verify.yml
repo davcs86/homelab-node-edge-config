@@ -1,0 +1,19 @@
+---
+name: verify
+
+# Acceptance checks from outside (an internet vantage point) and from inside the tailnet.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-edge          # never overlaps a deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    permissions:
+      contents: read
+    uses: davcs86/homelab-node-edge/.github/workflows/edge-verify.yml@610417dbbdb1bba0413acf92c738bd56dfcc9df76e50aa6cd7fdba6d4bfa9323  # v0.1.1
+    with:
+      environment: production
+    secrets: inherit

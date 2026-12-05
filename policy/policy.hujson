@@ -1,0 +1,26 @@
+// The example's tailnet policy (grants syntax). Default deny: anything not granted below is blocked.
+// The home peers' tags live in ../instance-home.
+{
+  "groups": {
+    "group:admins": ["ops_admin@"],
+    "group:members": ["member@"],
+  },
+
+  "tagOwners": {
+    "tag:edge":        ["group:admins"],
+    "tag:ci":          ["group:admins"],
+    "tag:deploy":      ["group:admins"],
+  },
+
+  "grants": [
+    {"src": ["group:admins"], "dst": ["*"], "ip": ["*"]},
+    {"src": ["group:members"], "dst": ["tag:edge"], "ip": ["tcp:443"]},
+    {"src": ["tag:deploy"], "dst": ["tag:edge"], "ip": ["tcp:22"]},
+  ],
+
+  "tests": [
+    {"src": "tag:deploy", "accept": ["tag:edge:22"], "deny": ["tag:edge:443"]},
+    {"src": "member@",    "accept": ["tag:edge:443"], "deny": ["tag:edge:22"]},
+    {"src": "ops_admin@", "accept": ["tag:edge:22"]},
+  ],
+}

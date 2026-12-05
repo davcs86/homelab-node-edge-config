@@ -1,0 +1,26 @@
+---
+name: bump-tenants
+
+# Opens one PR per tenant of the registry that pins its newest image digests; merging deploys nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      tenant:
+        description: Bump only this tenant (its exact registry name); empty bumps every tenant
+        required: false
+        default: ""
+      digests:
+        description: Pin these digests instead of the newest, as <image>=sha256:...,<image>=sha256:... (needs tenant)
+        required: false
+        default: ""
+
+jobs:
+  bump-tenants:
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    uses: davcs86/homelab-node-edge/.github/workflows/edge-bump-tenants.yml@610417dbbdb1bba0413acf92c738bd56dfcc9df76e50aa6cd7fdba6d4bfa9323  # v0.1.1
+    with:
+      tenant: ${{ inputs.tenant }}
+      digests: ${{ inputs.digests }}
