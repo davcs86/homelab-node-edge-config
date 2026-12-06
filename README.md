@@ -17,6 +17,12 @@ fake values encrypted with a public test key. Replace all of it.
 3. **Keys, secrets and settings**: follow the platform's *Rebuild from scratch* section
    ([README](https://github.com/davcs86/homelab-node-edge#rebuild-from-scratch)): five ed25519 keys, your recipients in
    `.sops.yaml`, the `production` environment (a required reviewer and its secrets) and the repository settings.
+   Also create the **`PUSH_TOKEN`** secret in the `production` environment: `init-secrets`, `node-admin` and `deploy` commit
+   state to `main` with it, and stop at their first step without it ("main only accepts PRs: set the PUSH_TOKEN secret").
+   It is a fine-grained personal access token of yours: only this repository, **Contents: Read and write**, with an expiry. Restrict
+   `production` to `main` first, and put the Repository admin role on the bypass list of the ruleset that makes `main` PR-only.
+   Steps and failure messages:
+   [github-push-token.md](https://github.com/davcs86/homelab-node-edge/blob/main/docs/runbooks/github-push-token.md).
 4. **Run `init-secrets`** (Actions). It generates and encrypts the instance's secrets and commits them, replacing the fake ones.
 5. **Run `deploy`** with mode `provision`, then `bootstrap`, then `tailnet` for every run after. `deploy` asks you to type
    the edge host's name as `inventory/hosts.yml` spells it.
