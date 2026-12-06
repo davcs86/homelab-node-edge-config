@@ -31,5 +31,4 @@ Dependabot proposes a new commit weekly, two weeks after a release; review the p
 
 ## This template
 
-`refresh` copies the newest release's example instance over this repository weekly (not `.github/`, not this README).
-Tick *Template repository* in this repository's settings once.
+`refresh` copies the newest release's example instance over the template weekly (not `.github/`, not this README). It runs only in the template itself, never in a repository created from it.
