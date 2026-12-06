@@ -20,9 +20,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="$(gh api repos/davcs86/homelab-node-edge/releases/latest --jq .tag_name)"
+          tag="$(gh api repos/davcs86/homelab-platform/releases/latest --jq .tag_name)"
           mkdir "$RUNNER_TEMP/platform"
-          gh api "repos/davcs86/homelab-node-edge/tarball/$tag" > "$RUNNER_TEMP/platform.tgz"
+          gh api "repos/davcs86/homelab-platform/tarball/$tag" > "$RUNNER_TEMP/platform.tgz"
           tar -xzf "$RUNNER_TEMP/platform.tgz" -C "$RUNNER_TEMP/platform" --strip-components=1
           tar -C "$RUNNER_TEMP/platform/examples/instance" --exclude=./README.md -cf - . | tar -xf -
           echo "TAG=$tag" >> "$GITHUB_ENV"
